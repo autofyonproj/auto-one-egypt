@@ -6,6 +6,7 @@
     <meta name="description" content="Standalone Auto One Egypt vehicle and social-links dashboard prototype">
     <title>Auto One Egypt | Store management prototype</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="gemini.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -35,6 +36,14 @@
         </div>
         <div class="preview-card">
           <h2>Main website</h2>
+          <div class="hero-embed-frame">
+            <iframe
+              src="/slides/autonegypt-gold-reveal.html"
+              title="Auto One Egypt luxury gold hero reveal"
+              loading="eager"
+              allowfullscreen
+            ></iframe>
+          </div>
           <div id="main-preview" class="social-links"></div>
         </div>
         <div class="preview-card">
@@ -47,7 +56,28 @@
             <select id="preview-car"></select>
           </div>
           <div id="car-slides-preview" class="slides-preview"></div>
+          <div id="car-ai-summary" class="ai-summary" hidden></div>
           <div id="car-preview" class="social-links"></div>
+          <section class="concierge-box" aria-label="Gemini showroom concierge">
+            <div class="concierge-header">
+              <div>
+                <p class="eyebrow">GEMINI SHOWROOM CONCIERGE</p>
+                <h3>Ask about this vehicle</h3>
+              </div>
+              <button type="button" id="concierge-reset" class="secondary-button">New chat</button>
+            </div>
+            <div class="concierge-chips" aria-label="Suggested buyer questions">
+              <button type="button" class="chip-button" data-prompt="Give me 3 quick highlights of this car for driving in Egypt.">Quick highlights</button>
+              <button type="button" class="chip-button" data-prompt="Is this car practical for family use and city traffic in Cairo?">Family &amp; city fit</button>
+              <button type="button" class="chip-button" data-prompt="How can I contact Auto One Egypt about this car?">Contact showroom</button>
+            </div>
+            <div id="concierge-messages" class="concierge-messages" aria-live="polite"></div>
+            <form id="concierge-form" class="form-row">
+              <input id="concierge-input" type="text" maxlength="400" placeholder="Ask in English or Arabic…" aria-label="Ask Gemini about this car" required>
+              <button type="submit" id="concierge-send" class="action-button">Ask Gemini</button>
+            </form>
+            <p id="concierge-status" class="muted ai-status" aria-live="polite"></p>
+          </section>
         </div>
       </section>
 
@@ -59,10 +89,27 @@
             <p class="muted">Edits are saved locally in this browser; no live-site data is changed.</p>
           </div>
         </div>
+        <div id="gemini-settings" class="gemini-settings">
+          <div class="panel-heading compact">
+            <div>
+              <p class="eyebrow">GEMINI API PROTOTYPE SETTINGS</p>
+              <h3>Connect Gemini Interactions API</h3>
+              <p class="muted">Your API key stays in this tab's <code>sessionStorage</code> only. In production, route calls through a backend proxy.</p>
+            </div>
+            <span id="gemini-key-badge" class="status-badge">No key set</span>
+          </div>
+          <form id="gemini-settings-form" class="form-row">
+            <input id="gemini-api-key" type="password" autocomplete="off" placeholder="Paste Gemini API key (AIza…)" aria-label="Gemini API key">
+            <select id="gemini-model" aria-label="Gemini model"></select>
+            <button type="submit" class="action-button">Save key</button>
+            <button type="button" id="gemini-clear-key" class="secondary-button">Clear key</button>
+          </form>
+        </div>
         <div class="tabs" role="tablist" aria-label="Link scope">
           <button type="button" class="tab" role="tab" aria-selected="false" data-scope="cars">Cars and slides</button>
           <button type="button" class="tab is-active" role="tab" aria-selected="true" data-scope="main">Main website</button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-scope="car">Per-car links</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-scope="ai">Gemini AI studio</button>
         </div>
         <div id="cars-panel" class="editor-panel" role="tabpanel" hidden>
           <div class="panel-heading">
@@ -99,8 +146,9 @@
             <form id="new-slide-form" class="add-platform">
               <strong>Add an image or video slide</strong>
               <div class="form-row">
-                <input id="new-slide-url" type="url" placeholder="https://… (image or video URL)" required>
+                <input id="new-slide-url" type="text" placeholder="https://… or /slides/autonegypt-gold-reveal.html" required>
                 <input id="new-slide-caption" type="text" maxlength="120" placeholder="Optional caption">
+                <button type="button" id="suggest-slide-caption" class="secondary-button">Suggest caption with Gemini</button>
                 <button type="submit" class="action-button">Add slide</button>
               </div>
             </form>
@@ -125,6 +173,30 @@
             <select id="edit-car"></select>
           </div>
           <div id="car-editor" class="link-editor"></div>
+        </div>
+        <div id="ai-panel" class="editor-panel" role="tabpanel" hidden>
+          <div class="panel-heading">
+            <div>
+              <h3>Gemini AI Showroom Studio</h3>
+              <p class="muted">Generate structured showroom highlights, slide captions, and platform social posts for any car.</p>
+            </div>
+            <label class="select-label" for="ai-car">Target car
+              <select id="ai-car"></select>
+            </label>
+          </div>
+          <div class="form-row ai-controls">
+            <label class="select-label" for="ai-language">Language &amp; tone
+              <select id="ai-language">
+                <option value="bilingual">Bilingual (English + Egyptian Arabic)</option>
+                <option value="en">English</option>
+                <option value="ar">Arabic (العربية)</option>
+              </select>
+            </label>
+            <button type="button" id="generate-ai-copy" class="action-button">Generate listing &amp; social posts</button>
+            <button type="button" id="clear-ai-copy" class="secondary-button">Clear saved highlights</button>
+          </div>
+          <p id="ai-studio-status" class="muted ai-status" aria-live="polite"></p>
+          <div id="ai-copy-output" class="ai-copy-output"></div>
         </div>
         <p id="save-status" class="save-status" aria-live="polite"></p>
       </section>
