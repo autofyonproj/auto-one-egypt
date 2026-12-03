@@ -20,7 +20,15 @@
   ];
 
   const blankLinks = () => Object.fromEntries(platforms.map(({ id }) => [id, { url: '', visible: false }]));
-  const blankCar = (car) => ({ ...car, links: blankLinks(), slides: [], aiCopy: null });
+  const defaultHeroSlides = () => ([
+    {
+      url: '/slides/autonegypt-gold-reveal.html',
+      caption: 'Auto One Egypt — Autonegypt.com Hero Reveal',
+      kind: 'embed',
+      visible: true,
+    },
+  ]);
+  const blankCar = (car) => ({ ...car, links: blankLinks(), slides: defaultHeroSlides(), aiCopy: null });
   const defaultState = () => ({
     main: blankLinks(),
     cars: defaultCars.map(blankCar),
